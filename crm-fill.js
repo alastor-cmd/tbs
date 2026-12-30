@@ -21,6 +21,14 @@ function optText(n){
 }
 function digits(s){ return String(s||'').replace(/\D/g,''); }
 
+/* адреса для перереєстрації: без префікса, великими літерами */
+var PFX=/^(?:м|с|смт|сщ|с-ще|сел|селище|село|місто|вул|вулиця|просп|проспект|пр|пр-т|бул|бульвар|б-р|пров|провулок|пл|площа|наб|набережна|ш|шосе|туп|тупик|узвіз|проїзд|мкр|мікрорайон|кв-л|квартал)(?:\.\s*|\s+)/i;
+function addr(s){
+  var v=String(s||'').trim();
+  for(var i=0;i<2&&PFX.test(v);i++) v=v.replace(PFX,'').trim();
+  return v.toUpperCase();
+}
+
 function go(raw){
 raw=String(raw||'').trim();
 if(!raw){ alert('Буфер обміну порожній.\n\nСпершу натисніть «Копіювати для CRM» на сторінці ПОСів.'); return; }
@@ -88,6 +96,8 @@ if(MODE==='pz'){
   PLAN=[
    ['Номер відділення',        'prime_client_egrpou',          brNum],
    ['Серійний номер Pos Cash', 'prime_serial_number_pos_cash', sn],
+   ['Місто',                   'prime_city_pos_state_lang',    addr(D.r3)],
+   ['Вулиця, будинок',         'prime_address_pos_state_lang', addr(D.r4)],
    ['Відправити на реєстрацію в ДРБ','prime_send_to_drb',      true]
   ];
   if(MODE==='cash'){
