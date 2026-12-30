@@ -145,10 +145,11 @@ tr:hover td{background:#f7fbf7;}
   <h1>ПОС-термінали</h1>
   <div class="header-sep"></div>
   <div class="header-sub">Профілі CASH + СБОН</div>
-  <span class="version-badge" title="Версія збірки — звіряйте, чи не стара копія з кешу">v1.0 · 30.10 09:50 test</span>
+  <span class="version-badge" title="Версія збірки — звіряйте, чи не стара копія з кешу">v1.0 · 30.12 11:12 prod</span>
   <span class="db-status" id="headerUser"></span>
   <span class="db-status" id="dbStatus">завантаження…</span>
   <button class="back" onclick="openInstruction()" title="Інструкція користувача">📘 Інструкція</button>
+  <button class="back" onclick="window.open('crm.html','_blank')" title="Закладки для заповнення заявки у CRM">🔗 Закладки CRM</button>
   <a class="back" href="index.html">← До таблиці ТБС</a>
   <button class="back" style="margin-left:8px" onclick="doLogout()">Вийти</button>
 </div>
@@ -356,6 +357,7 @@ tr:hover td{background:#f7fbf7;}
     <div class="info-box" id="mInfo"></div>
     <button class="btn" id="mRegBtn" onclick="openReg()" style="margin-bottom:14px">✏️ Редагувати дані реєстру</button>
     <button class="btn" id="mSnReq" onclick="requestSnOne()" style="margin:0 0 14px 8px">📩 Запросити СН</button>
+    <button class="btn" id="mCrmBtn" onclick="copyForCrm()" style="margin:0 0 14px 8px" title="Скопіювати дані для заповнення заявки на ПЗ у CRM">📋 Копіювати для CRM</button>
     <label class="field-lbl" for="mSerial">Серійний номер терміналу</label>
     <input type="text" id="mSerial" autocomplete="off" spellcheck="false" placeholder="напр. 250154417011337370330409">
     <div class="hint" id="mHint">Дозволені лише латинські літери та цифри.</div>
@@ -1412,6 +1414,46 @@ async function generateSnReq() {
   await sendSnReq(ids);
   snSel.clear(); updateSnBtn(); markSnBtn();
 }
+// ---- Дані для заявки на ПЗ у CRM (читає закладка) ----
+function copyForCrm() {
+  if (!curId) return;
+  const reg = registry.get(curId);
+  if (!reg) { alert('Термінала немає в реєстрі — дані для CRM взяти нізвідки.'); return; }
+  const sn = (serials.get(curId) || {}).serial || '';
+  if (!sn) { alert('Спершу введіть серійний номер термінала.'); return; }
+  const info = (infoByIdMap().get(curId) || {});
+  const D = {
+    tid:  reg.terminal_id || curId,
+    mid:  reg.merchant_id || '',
+    r1:   reg.d1 || '',
+    r2:   reg.d2 || '',
+    r3:   reg.d3 || '',
+    r4:   reg.d4 || '',
+    sbon: reg.sbon_tid || '',
+    sn:   sn,
+    time: reg.send_time || '',
+    conn: /ethernet/i.test(reg.conn_type || '') ? 'ETHERNET internal'
+          : (/gprs/i.test(reg.conn_type || '') ? 'GPRS' : (reg.conn_type || '')),
+    dhcp: reg.dhcp || '',
+    slot: info.label || ''
+  };
+  const txt = JSON.stringify(D);
+  const done = () => {
+    logAction('crm_copy', curId, 'Скопійовано дані для CRM');
+    setStatus('● скопійовано для CRM: ' + (reg.terminal_id || curId) +
+              (D.sbon ? ' + СБОН ' + D.sbon : '') + ' · ' + new Date().toLocaleTimeString('uk-UA'));
+    closeModal();
+  };
+  navigator.clipboard.writeText(txt).then(done).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    if (ok) done(); else prompt('Скопіюйте дані вручну (Ctrl+C):', txt);
+  });
+}
+
 function requestSnOne() {
   if (!curId) return;
   if (!registry.has(curId)) { alert('Термінала немає в реєстрі — дані для листа взяти нізвідки.'); return; }
