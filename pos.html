@@ -421,6 +421,13 @@ const USERS = {
   'strazhevskijoo': { fio: 'Стражевський О.О.',  full: 'Стражевський Олексій Олексійович' },
   'dembnovetskyiiv':{ fio: 'Дембновецький І.В.', full: 'Дембновецький Іван Володимирович' }
 };
+const USER_MAIL = {
+  'PavelkoOV':       'PavelkoOV@oschadbank.ua',
+  'PilkevichAA':     'PilkevichAA@oschadbank.ua',
+  'DanevichNS':      'DanevichNS@oschadbank.ua',
+  'strazhevskijoo':  'strazhevskijoo@oschadbank.ua',
+  'dembnovetskyiiv': 'dembnovetskyiiv@oschadbank.ua'
+};
 const ADMINS = ['PavelkoOV'];          // імпорт, видалення, правка реєстру
 let currentUser = null, currentUserFio = '', userSettings = {};
 const isAdmin = () => ADMINS.includes(currentUser);
@@ -1435,7 +1442,8 @@ function copyForCrm() {
     conn: /ethernet/i.test(reg.conn_type || '') ? 'ETHERNET internal'
           : (/gprs/i.test(reg.conn_type || '') ? 'GPRS' : (reg.conn_type || '')),
     dhcp: reg.dhcp || '',
-    slot: info.label || ''
+    slot: info.label || '',
+    mail: USER_MAIL[currentUser] || ''
   };
   const txt = JSON.stringify(D);
   const done = () => {
